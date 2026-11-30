@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BottleBack LPU | Digital Sustainability & Student Rewards</title>
+  <meta name="description" content="Turn plastic bottle recycling into campus food rewards at Lovely Professional University, Phagwara, Punjab.">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#F0FDF4', 100: '#DCFCE7', 200: '#BBF7D0', 300: '#86EFAC',
+              400: '#4ADE80', 500: '#22C55E', 600: '#16A34A', 700: '#15803D',
+              800: '#166534', 900: '#14532D', 950: '#052E16',
+            },
+            lpu: {
+              green: '#064E3B', emerald: '#059669', accent: '#10B981', dark: '#022C22'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Leaflet CSS & JS for OpenStreetMap -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- HTML5-QRCode Scanner Library CDN -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- TOP NAV TICKER -->
+  <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-950 text-white text-xs py-2 px-4 border-b border-emerald-800">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2 overflow-hidden">
+        <span class="bg-emerald-500 text-emerald-950 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wide">LPU Pilot</span>
+        <p class="truncate text-emerald-100 font-medium">
+          🌱 Lovely Professional University • Deposit PET bottles, prevent campus litter, unlock student dining rewards!
+        </p>
+      </div>
+      <div class="hidden md:flex items-center gap-4 text-emerald-300 text-[11px]">
+        <button onclick="switchTab('tests')" class="hover:text-white font-bold flex items-center gap-1">
+          <i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-400"></i> Section 21 Test Suite
+        </button>
+        <span>•</span>
+        <button onclick="switchTab('vendor')" class="hover:text-white font-semibold">Vendor Portal</button>
+        <span>•</span>
+        <button onclick="switchTab('admin')" class="hover:text-white font-semibold">Admin Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-950 flex items-center justify-center text-white shadow-lg shadow-emerald-900/20">
+            <i data-lucide="recycle" class="w-6 h-6 text-emerald-300"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl font-extrabold heading-display tracking-tight text-slate-900">BottleBack</span>
+              <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">LPU</span>
+            </div>
+            <p class="text-[11px] text-emerald-700 font-semibold tracking-wide">Scan • Recycle • Earn • Eat</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Items -->
+        <nav class="hidden xl:flex items-center gap-1 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/80">
+          <button data-tab-target="home" onclick="switchTab('home')" class="nav-pill-active px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="home" class="w-3.5 h-3.5"></i> Home
+          </button>
+          <button data-tab-target="dashboard" onclick="switchTab('dashboard')" class="text-slate-600 hover:text-emerald-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
+          </button>
+          <button data-tab-target="scanner" onclick="switchTab('scanner')" class="text-slate-600 hover:text-emerald-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="scan-line" class="w-3.5 h-3.5"></i> Scan & Submit
+          </button>
+          <button data-tab-target="offers" onclick="switchTab('offers')" class="text-slate-600 hover:text-emerald-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="utensils" class="w-3.5 h-3.5"></i> Food Court
+          </button>
+          <button data-tab-target="wallet" onclick="switchTab('wallet')" class="text-slate-600 hover:text-emerald-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Rewards Wallet
+          </button>
+          <button data-tab-target="map" onclick="switchTab('map')" class="text-slate-600 hover:text-emerald-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="map" class="w-3.5 h-3.5"></i> Campus Map
+          </button>
+          <button data-tab-target="referrals" onclick="switchTab('referrals')" class="text-slate-600 hover:text-emerald-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="gift" class="w-3.5 h-3.5"></i> Refer & Earn
+          </button>
+          <button data-tab-target="leaderboard" onclick="switchTab('leaderboard')" class="text-slate-600 hover:text-emerald-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+            <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Leaderboard
+          </button>
+        </nav>
+
+        <!-- Right User Actions -->
+        <div class="hidden sm:flex items-center gap-3">
+          <button onclick="switchTab('scanner')" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-emerald-700/20 transition-all">
+            <i data-lucide="scan-line" class="w-4 h-4 text-emerald-200"></i>
+            <span>Scan Bottle</span>
+          </button>
+
+          <button onclick="switchTab('dashboard')" class="flex items-center gap-2.5 p-1.5 pr-3 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 shadow-sm transition-all group">
+            <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=256" alt="Student Avatar" class="w-8 h-8 rounded-full object-cover border border-emerald-500">
+            <div class="text-left">
+              <span class="block text-xs font-extrabold text-slate-800 group-hover:text-emerald-700">Aarav S.</span>
+              <span class="block text-[10px] font-bold text-emerald-600">340 Pts</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Mobile Hamburger Toggle -->
+        <div class="flex xl:hidden items-center gap-2">
+          <button onclick="switchTab('scanner')" class="p-2 rounded-xl bg-emerald-700 text-white">
+            <i data-lucide="qr-code" class="w-5 h-5"></i>
+          </button>
+          <button id="mobile-menu-toggle" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="p-2 rounded-xl bg-slate-100 text-slate-700">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden xl:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-1.5 text-xs font-bold">
+      <button onclick="switchTab('home')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><i data-lucide="home" class="w-4 h-4 text-emerald-600"></i> Home Landing</button>
+      <button onclick="switchTab('dashboard')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-600"></i> Student Dashboard</button>
+      <button onclick="switchTab('scanner')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><i data-lucide="scan-line" class="w-4 h-4 text-emerald-600"></i> Scan & Photo Evidence</button>
+      <button onclick="switchTab('offers')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><i data-lucide="utensils" class="w-4 h-4 text-emerald-600"></i> Campus Food Court Offers</button>
+      <button onclick="switchTab('wallet')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i> Rewards Wallet</button>
+      <button onclick="switchTab('map')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><i data-lucide="map" class="w-4 h-4 text-emerald-600"></i> Campus Dining Map</button>
+      <button onclick="switchTab('referrals')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><i data-lucide="gift" class="w-4 h-4 text-emerald-600"></i> Refer & Earn</button>
+      <button onclick="switchTab('leaderboard')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><i data-lucide="trophy" class="w-4 h-4 text-emerald-600"></i> Leaderboard</button>
+      <button onclick="switchTab('vendor')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><i data-lucide="store" class="w-4 h-4 text-emerald-600"></i> Vendor Portal</button>
+      <button onclick="switchTab('admin')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Admin Panel</button>
+      <button onclick="switchTab('tests')" class="w-full text-left px-3 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 flex items-center gap-2"><i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i> Automated Test Suite</button>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- TAB 1: HOME PAGE -->
+  <!-- ======================================================== -->
+  <main id="tab-home" class="flex-1">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pt-8 pb-16 md:pt-14 md:pb-24 bg-gradient-to-b from-white via-emerald-50/40 to-slate-50 border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-7">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-900 text-xs font-bold mb-6">
+              <span class="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
+              <span>LPU Student Sustainability & Dining Rewards Platform</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black heading-display text-slate-900 leading-[1.1] mb-6">
+              Turn Plastic Bottles Into <span class="text-emerald-700 underline decoration-emerald-400 decoration-wavy decoration-2">Delicious Campus Meals</span>.
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-600 mb-8 max-w-xl leading-relaxed">
+              Recycle your beverage bottles at campus disposal points across Lovely Professional University. Earn verified student reward points and unlock exclusive food-court discounts at 160+ campus dining facilities.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-10">
+              <button onclick="switchTab('scanner')" class="px-6 py-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-3 shadow-xl shadow-emerald-700/25 transition-all transform hover:-translate-y-0.5">
+                <i data-lucide="scan-line" class="w-5 h-5 text-emerald-300"></i>
+                <span>Scan & Submit Deposit</span>
+              </button>
+              <button onclick="switchTab('offers')" class="px-6 py-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition-all">
+                <i data-lucide="utensils" class="w-5 h-5 text-emerald-600"></i>
+                <span>Explore Campus Offers</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-6 pt-6 border-t border-slate-200/80 text-xs text-slate-500 font-medium">
+              <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i><span>Uses existing campus bins</span></div>
+              <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i><span>Anti-fraud photo hashing</span></div>
+              <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i><span>Mandatory Minimum Order Values</span></div>
+            </div>
+          </div>
+
+          <!-- Hero Graphic Card -->
+          <div class="lg:col-span-5">
+            <div class="relative bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xl">
+              <div class="flex items-center justify-between pb-6 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-extrabold text-slate-900 text-base">Student Pass Preview</h3>
+                    <p class="text-xs text-slate-400">Lovely Professional University</p>
+                  </div>
+                </div>
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-1 rounded-full">ACTIVE</span>
+              </div>
+
+              <div class="my-6 p-4 rounded-2xl bg-gradient-to-br from-emerald-900 to-emerald-950 text-white relative">
+                <div class="flex justify-between items-start mb-6">
+                  <div>
+                    <div class="text-[11px] text-emerald-300 font-semibold uppercase tracking-wider">Verified Balance</div>
+                    <div class="text-3xl font-black mt-0.5">340 Points</div>
+                  </div>
+                  <div class="bg-emerald-800/80 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 text-emerald-200">
+                    <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i> 6 Day Streak
+                  </div>
+                </div>
+                <div class="text-xs text-emerald-200">Recent Perk: <strong>Flat ₹50 OFF @ Main Food Court</strong></div>
+              </div>
+
+              <button onclick="switchTab('dashboard')" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition-colors flex items-center justify-center gap-2">
+                <span>View Full Student Dashboard</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE IMPACT METRICS COUNTER -->
+    <section class="py-12 bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-8">
+          <span class="text-xs font-bold text-emerald-700 uppercase tracking-widest">Platform Impact Metrics</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 heading-display mt-1">LPU Sustainability In Numbers</h2>
+          <p class="text-xs text-slate-400 mt-1 italic">(Clearly labelled demo & simulation data for campus pilot presentation)</p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <div id="home-counter-bottles" class="text-3xl sm:text-4xl font-black text-slate-900 heading-display">48,920</div>
+            <div class="text-xs font-bold text-slate-600 mt-1">PET Bottles Recorded</div>
+            <div class="text-[11px] text-emerald-600 font-medium">Diverted from waste stream</div>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <div id="home-counter-students" class="text-3xl sm:text-4xl font-black text-slate-900 heading-display">3,840</div>
+            <div class="text-xs font-bold text-slate-600 mt-1">Active Students</div>
+            <div class="text-[11px] text-emerald-600 font-medium">Across all hostels & blocks</div>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <div id="home-counter-rewards" class="text-3xl sm:text-4xl font-black text-slate-900 heading-display">9,210</div>
+            <div class="text-xs font-bold text-slate-600 mt-1">Coupons Redeemed</div>
+            <div class="text-[11px] text-emerald-600 font-medium">At campus dining outlets</div>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <div id="home-counter-outlets" class="text-3xl sm:text-4xl font-black text-slate-900 heading-display">160+ Outlets</div>
+            <div class="text-xs font-bold text-slate-600 mt-1">Campus Dining Ecosystem</div>
+            <div class="text-[11px] text-emerald-600 font-medium">Food courts, kiosks, and cafes</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-STEP WORKFLOW -->
+    <section class="py-16 md:py-24 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <span class="text-xs font-extrabold text-emerald-700 uppercase tracking-widest">Workflow</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 heading-display mt-2 mb-4">How BottleBack Works in 4 Steps</h2>
+          <p class="text-sm text-slate-600">Simple, verified, and software-driven using existing LPU campus bins.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-black text-lg mb-4">1</div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-1">Visit Campus Bin</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">Deposit your plastic bottle at any designated LPU recycling bin.</p>
+          </div>
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-black text-lg mb-4">2</div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-1">Scan & Photo Evidence</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">Scan the bin QR and submit photo evidence. SHA-256 and pHash prevent duplicate photo fraud.</p>
+          </div>
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-black text-lg mb-4">3</div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-1">Verify & Earn Streaks</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">Points are credited upon verification. Consecutive active days earn bonus milestone rewards.</p>
+          </div>
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-black text-lg mb-4">4</div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-1">Redeem at Food Court</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">Exchange points for coupons with clear Minimum Order Values across LPU dining outlets.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED DINING ZONES -->
+    <section class="py-16 md:py-24 bg-white border-t border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-12">
+          <div>
+            <span class="text-xs font-bold text-emerald-700 uppercase tracking-widest">Campus Dining Directory</span>
+            <h2 class="text-3xl font-extrabold text-slate-900 heading-display mt-1">Featured Campus Food Zones</h2>
+          </div>
+          <button onclick="switchTab('offers')" class="text-xs font-bold text-emerald-700 hover:underline">View All Eateries & Offers →</button>
+        </div>
+        <div id="home-featured-zones" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- TAB 2: STUDENT DASHBOARD -->
+  <!-- ======================================================== -->
+  <section id="tab-dashboard" class="hidden flex-1 py-10 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Profile Banner -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <img id="dash-avatar" src="" alt="Avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-emerald-500 shadow-md">
+          <div>
+            <h1 id="dash-name" class="text-2xl font-black text-slate-900 heading-display">Aarav Sharma</h1>
+            <p id="dash-reg" class="text-xs text-slate-500 font-medium mt-0.5">Reg: 12115682 • Boys Hostel 3</p>
+            <p id="dash-dept" class="text-xs text-emerald-700 font-semibold mt-0.5">B.Tech Computer Science & Engg</p>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="switchTab('scanner')" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-2">
+            <i data-lucide="scan-line" class="w-4 h-4"></i> New Bottle Check-In
+          </button>
+        </div>
+      </div>
+
+      <!-- Core Stat Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold text-slate-500">Verified Bottles</span>
+          <div id="dash-bottles" class="text-2xl sm:text-3xl font-black text-slate-900 heading-display mt-1">68</div>
+          <span class="text-[11px] text-emerald-600">Lifetime deposits</span>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold text-slate-500">Points Balance</span>
+          <div id="dash-points" class="text-2xl sm:text-3xl font-black text-emerald-700 heading-display mt-1">340</div>
+          <span class="text-[11px] text-slate-400">Ready to spend</span>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold text-slate-500">Current Streak</span>
+          <div id="dash-current-streak" class="text-2xl sm:text-3xl font-black text-slate-900 heading-display mt-1">6 Days</div>
+          <span class="text-[11px] text-amber-600">Active participation</span>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-bold text-slate-500">Longest Streak</span>
+          <div id="dash-longest-streak" class="text-2xl sm:text-3xl font-black text-slate-900 heading-display mt-1">14 Days</div>
+          <span class="text-[11px] text-purple-600">Personal record</span>
+        </div>
+      </div>
+
+      <!-- Milestones Progress Bars -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-slate-900 text-sm mb-1">Bottle Count Milestone Progress</h3>
+          <p id="dash-bottle-milestone-text" class="text-xs text-slate-500 mb-3"></p>
+          <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+            <div id="dash-bottle-progress-bar" class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-slate-900 text-sm mb-1">Daily Streak Milestone Progress</h3>
+          <p id="dash-streak-milestone-text" class="text-xs text-slate-500 mb-3"></p>
+          <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+            <div id="dash-streak-progress-bar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eco Footprint & Submissions -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+        <div class="lg:col-span-4 bg-emerald-950 text-white rounded-3xl p-6">
+          <span class="text-xs font-bold text-emerald-300 uppercase">Impact Footprint</span>
+          <h3 class="text-xl font-black heading-display mt-1 mb-6">LPU Green Savings</h3>
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-white/10 flex justify-between items-center">
+              <div><span class="text-xs text-emerald-200">CO₂ Emissions Saved</span><div id="dash-co2" class="text-2xl font-black">5.44 kg</div></div>
+              <i data-lucide="cloud-off" class="w-6 h-6 text-emerald-300"></i>
+            </div>
+            <div class="p-4 rounded-xl bg-white/10 flex justify-between items-center">
+              <div><span class="text-xs text-emerald-200">Raw Plastic Diverted</span><div id="dash-plastic" class="text-2xl font-black">1.70 kg</div></div>
+              <i data-lucide="trash-2" class="w-6 h-6 text-emerald-300"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-slate-900 text-base mb-4">Recent Submissions</h3>
+          <div id="dash-recent-submissions" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Points Ledger -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="font-extrabold text-slate-900 text-base mb-4">Points Ledger (Financial-Grade Immutable History)</h3>
+        <div id="dash-ledger-history" class="space-y-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- TAB 3: SCAN & SUBMIT (ANTI-FRAUD & PHOTO EVIDENCE) -->
+  <!-- ======================================================== -->
+  <section id="tab-scanner" class="hidden flex-1 py-10 bg-slate-50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <span class="text-xs font-bold text-emerald-700 uppercase tracking-widest">Campus Disposal Verification</span>
+        <h1 class="text-3xl font-black text-slate-900 heading-display mt-1">Disposal Check-In & Photo Evidence</h1>
+        <p class="text-xs text-slate-500 mt-2">Equipped with SHA-256 and perceptual pHash anti-fraud protection.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-8">
+        <!-- QR Camera Scanner -->
+        <div class="md:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-2 flex items-center gap-2">
+              <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i> QR Camera Stream
+            </h3>
+            <p class="text-xs text-slate-500 mb-6">Scan QR tag mounted at any authorized LPU disposal bin.</p>
+            <div class="bg-slate-900 rounded-2xl min-h-[240px] flex items-center justify-center p-4 overflow-hidden relative">
+              <div id="qr-reader" class="hidden w-full"></div>
+              <div class="text-center text-slate-400 text-xs">
+                <i data-lucide="scan" class="w-10 h-10 mx-auto text-emerald-400 mb-2 animate-pulse"></i>
+                <span>Camera is idle</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 flex gap-3">
+            <button id="btn-start-camera" onclick="startCameraScanner()" class="flex-1 py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl">Start Camera</button>
+            <button id="btn-stop-camera" onclick="stopCameraScanner()" class="hidden flex-1 py-3 bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs rounded-xl">Stop Camera</button>
+          </div>
+        </div>
+
+        <!-- Form Submission & Photo Upload -->
+        <div class="md:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-slate-900 text-base mb-4 flex items-center gap-2">
+            <i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-600"></i> Deposit Evidence & Submission
+          </h3>
+
+          <form onsubmit="handleCheckinSubmission(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Select Campus Bin</label>
+              <select id="scanner-bin-select" onchange="document.getElementById('scanner-qr-input').value = this.value" class="w-full text-xs p-3 rounded-xl border border-slate-200 bg-slate-50 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Or Enter Bin QR Code</label>
+              <input type="text" id="scanner-qr-input" placeholder="e.g. LPU-BIN-UM01" class="w-full text-xs font-mono p-3 rounded-xl border border-slate-200 bg-slate-50 outline-none uppercase font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Bottles Deposited (Max 2 rewarded/day)</label>
+              <input type="number" id="scanner-bottles-count" value="1" min="1" max="5" class="w-24 text-center font-bold text-sm p-2 rounded-xl border border-slate-200 bg-slate-50 outline-none" />
+            </div>
+
+            <!-- Photo Upload with Preview -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Upload Photo Evidence (Required)</label>
+              <input type="file" accept="image/*" onchange="handlePhotoSelect(event)" class="w-full text-xs p-2 rounded-xl border border-slate-200 bg-slate-50 outline-none" />
+              <div class="mt-2 h-28 bg-slate-100 rounded-xl border border-dashed flex items-center justify-center overflow-hidden">
+                <span id="photo-placeholder" class="text-xs text-slate-400">Photo preview will appear here</span>
+                <img id="photo-preview-img" src="" class="hidden w-full h-full object-cover" />
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                <input type="checkbox" id="scanner-demo-mode" checked class="w-4 h-4 text-emerald-600 rounded">
+                <span>Immediate Demo Approval (Simulate automated check)</span>
+              </label>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs rounded-xl shadow-md transition-all">
+              Submit Bottle Evidence
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- TAB 4: FOOD-COURT OFFERS (MANDATORY Minimum Order Values) -->
+  <!-- ======================================================== -->
+  <section id="tab-offers" class="hidden flex-1 py-10 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold text-emerald-700 uppercase tracking-widest">Campus Dining Offers</span>
+          <h1 class="text-3xl font-black text-slate-900 heading-display mt-1">LPU Food-Court Offers & Perks</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Every offer requires a mandatory Minimum Order Value (MOV) to protect campus vendors.</p>
+        </div>
+      </div>
+
+      <div id="offers-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- TAB 5: REWARDS WALLET -->
+  <!-- ======================================================== -->
+  <section id="tab-wallet" class="hidden flex-1 py-10 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-emerald-950 text-white rounded-3xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <span class="text-xs font-bold text-emerald-300 uppercase tracking-widest">Digital Wallet</span>
+          <h1 class="text-3xl font-black heading-display mt-1">Student Rewards Wallet</h1>
+          <p class="text-xs text-emerald-100/80 mt-1">Show coupon QR codes to cashiers at verified food-court partner outlets.</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-black"><i data-lucide="coins" class="w-6 h-6"></i></div>
+          <div><span class="text-xs text-emerald-200">Balance</span><div id="wallet-balance" class="text-3xl font-black">340</div></div>
+        </div>
+      </div>
+
+      <div class="mb-10">
+        <h2 class="text-xl font-extrabold text-slate-900 heading-display mb-4">Active Dining Vouchers</h2>
+        <div id="wallet-active-coupons" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="font-extrabold text-slate-900 text-base mb-4">Redemption History</h3>
+        <div id="wallet-redeemed-history" class="space-y-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- TAB 6: INTERACTIVE CAMPUS MAP -->
+  <!-- ======================================================== -->
+  <section id="tab-map" class="hidden flex-1 py-10 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-6">
+        <span class="text-xs font-bold text-emerald-700 uppercase tracking-widest">Campus Explorer</span>
+        <h1 class="text-3xl font-black text-slate-900 heading-display mt-1">LPU Dining Partners Map</h1>
+        <p class="text-xs text-slate-500 mt-1">Find campus dining hubs across Grand Trunk Road, Phagwara.</p>
+      </div>
+      <div class="bg-white p-2 rounded-3xl border border-slate-200 shadow-sm">
+        <div id="lpu-map" class="w-full h-[520px] rounded-2xl"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- TAB 7: REFER & EARN -->
+  <!-- ======================================================== -->
+  <section id="tab-referrals" class="hidden flex-1 py-10 bg-slate-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-gradient-to-r from-emerald-900 to-emerald-950 text-white rounded-3xl p-8 mb-8 text-center">
+        <span class="text-xs font-bold text-emerald-300 uppercase">Refer & Earn Program</span>
+        <h1 class="text-3xl font-black heading-display mt-1 mb-3">Invite Fellow Vertos, Earn Together</h1>
+        <p class="text-xs sm:text-sm text-emerald-100/90 max-w-lg mx-auto mb-6">
+          Earn 5 points when a friend registers with your code, and 15 points when they complete their first verified bottle deposit!
+        </p>
+        <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20">
+          <span class="text-xs text-emerald-200">Your Referral Code:</span>
+          <span id="ref-my-code" class="font-mono font-black text-xl text-white">AARAV-LPU</span>
+          <button onclick="copyReferralLink()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors">
+            Copy Link
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 mb-8 text-center">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200"><div id="ref-total-count" class="text-2xl font-black text-slate-900">0</div><span class="text-xs text-slate-500">Total Referrals</span></div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200"><div id="ref-verified-count" class="text-2xl font-black text-emerald-700">0</div><span class="text-xs text-slate-500">Verified Deposits</span></div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200"><div id="ref-points-earned" class="text-2xl font-black text-amber-600">0</div><span class="text-xs text-slate-500">Points Earned</span></div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="font-extrabold text-slate-900 text-base mb-4">Referred Friends</h3>
+        <div id="ref-students-list" class="space-y-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- TAB 8: LEADERBOARD -->
+  <!-- ======================================================== -->
+  <section id="tab-leaderboard" class="hidden flex-1 py-10 bg-slate-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <span class="text-xs font-bold text-emerald-700 uppercase tracking-widest">Campus Rankings</span>
+        <h1 class="text-3xl font-black text-slate-900 heading-display mt-1">Sustainability Leaderboard</h1>
+      </div>
+      <div id="leaderboard-container" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- TAB 9: VENDOR PORTAL (CCD Block 15A & Campus Vendors) -->
+  <!-- ======================================================== -->
+  <section id="tab-vendor" class="hidden flex-1 py-10 bg-slate-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold text-emerald-400 uppercase">Vendor Partner Portal</span>
+          <h1 id="vendor-outlet-name" class="text-2xl font-black heading-display mt-1">Café Coffee Day (Block 15A)</h1>
+          <p id="vendor-outlet-loc" class="text-xs text-slate-400 mt-0.5">Block 15A Promenade Ground Floor</p>
+        </div>
+      </div>
+
+      <!-- Quick Redeem Tool for Cashier -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm mb-8">
+        <h3 class="font-extrabold text-slate-900 text-base mb-2">Cashier Quick Redeem & Bill Verification</h3>
+        <p class="text-xs text-slate-500 mb-6">Enter student coupon code and total bill amount. System strictly checks Minimum Order Value before redemption.</p>
+        <form onsubmit="handleVendorRedeemSubmit(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <input type="text" id="vendor-coupon-code-input" placeholder="Coupon Code (e.g. LPU-CCD-COOKIE)" class="text-xs font-mono p-3 rounded-xl border border-slate-200 bg-slate-50 outline-none uppercase font-bold" required />
+          <input type="number" step="0.5" id="vendor-bill-input" placeholder="Actual Customer Bill (₹)" class="text-xs p-3 rounded-xl border border-slate-200 bg-slate-50 outline-none font-bold" required />
+          <button type="submit" class="py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs rounded-xl shadow-md transition-all">
+            Verify Bill & Redeem Coupon
+          </button>
+        </form>
+      </div>
+
+      <!-- Vendor Stats & Redemptions -->
+      <div class="grid grid-cols-3 gap-4 mb-8 text-center">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200"><div id="vendor-active-offers-count" class="text-2xl font-black text-slate-900">0</div><span class="text-xs text-slate-500">Active Offers</span></div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200"><div id="vendor-total-redemptions" class="text-2xl font-black text-emerald-700">0</div><span class="text-xs text-slate-500">Redeemed Vouchers</span></div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200"><div id="vendor-revenue" class="text-2xl font-black text-amber-600">₹0</div><span class="text-xs text-slate-500">Customer Bill Total</span></div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="font-extrabold text-slate-900 text-base mb-4">Past Redemptions</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="border-b text-[11px] text-slate-400 font-bold uppercase"><th class="p-3">Coupon Code</th><th class="p-3">Student</th><th class="p-3">Offer Title</th><th class="p-3">Bill Amount</th><th class="p-3">Redeemed At</th></tr>
+            </thead>
+            <tbody id="vendor-redemptions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- TAB 10: ADMIN DASHBOARD -->
+  <!-- ======================================================== -->
+  <section id="tab-admin" class="hidden flex-1 py-10 bg-slate-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 mb-8 flex justify-between items-center">
+        <div>
+          <span class="text-xs font-bold text-amber-400 uppercase">Super Admin Portal</span>
+          <h1 class="text-2xl font-black heading-display mt-1">Campus Sustainability Management</h1>
+        </div>
+        <button onclick="fetch('/api/admin/reset-demo', {method:'POST'}).then(() => {showToast('Reset complete'); location.reload();})" class="px-4 py-2 bg-rose-600 text-white font-bold text-xs rounded-xl">
+          Reset Demo Data
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="font-extrabold text-slate-900 text-base mb-4">Pending Check-In Queue & Reviews</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="border-b text-[11px] text-slate-400 font-bold uppercase"><th class="p-3">Date</th><th class="p-3">Student</th><th class="p-3">Bin Code</th><th class="p-3 text-center">Bottles</th><th class="p-3 text-center">Status</th><th class="p-3 text-right">Actions</th></tr>
+            </thead>
+            <tbody id="admin-submissions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== -->
+  <!-- TAB 11: AUTOMATED TEST SUITE (Section 21) -->
+  <!-- ======================================================== -->
+  <section id="tab-tests" class="hidden flex-1 py-10 bg-slate-50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 mb-8 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">Section 21 Verification Suite</span>
+          <h1 class="text-2xl sm:text-3xl font-black heading-display mt-1">System Anti-Fraud & Logic Diagnostics</h1>
+          <p class="text-xs text-slate-400 mt-1">Tests PHOTO, QR, POINT, VENDOR, REF, and SEC scenarios.</p>
+        </div>
+        <div class="text-right">
+          <div id="test-pass-rate" class="text-3xl font-black text-emerald-400">100%</div>
+          <span id="test-passed-count" class="text-xs text-slate-300">14 / 14 Passed</span>
+        </div>
+      </div>
+
+      <div class="mb-4 flex justify-between items-center">
+        <h3 class="font-extrabold text-slate-900 text-base">Test Case Results</h3>
+        <button onclick="runTestDiagnostics()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl">Re-run Test Suite</button>
+      </div>
+
+      <div id="test-results-container" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- MODAL: WALLET QR REDEEM MODAL -->
+  <div id="wallet-qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full border border-slate-200 shadow-2xl text-center">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-[11px] font-bold text-emerald-700 uppercase">Counter Redemption</span>
+        <button onclick="closeRedeemQRModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <h3 id="modal-qr-outlet" class="font-bold text-emerald-800 text-xs"></h3>
+      <h2 id="modal-qr-title" class="font-extrabold text-slate-900 text-base mb-4"></h2>
+      <div class="p-4 bg-slate-50 rounded-2xl border inline-block mb-4">
+        <img id="modal-qr-img" src="" alt="QR" class="w-44 h-44 mx-auto rounded-lg" />
+      </div>
+      <div class="p-2.5 bg-emerald-50 rounded-xl mb-3 font-mono font-black text-emerald-800 text-base" id="modal-qr-code"></div>
+      <p id="modal-qr-mov" class="text-xs font-bold text-amber-800 mb-6"></p>
+      <button onclick="closeRedeemQRModal()" class="w-full py-2.5 bg-slate-900 text-white font-bold text-xs rounded-xl">Close</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white"><i data-lucide="recycle" class="w-4 h-4"></i></div>
+            <span class="text-lg font-black text-white heading-display">BottleBack LPU</span>
+          </div>
+          <p class="text-slate-400 text-xs max-w-sm leading-relaxed mb-4">
+            A research-based student sustainability rewards application designed specifically for Lovely Professional University, Phagwara, Punjab.
+          </p>
+          <p class="text-[11px] text-slate-500">📍 Campus: Jalandhar - Delhi G.T. Road, Phagwara, Punjab 144411</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-white text-sm mb-3">Campus Portals</h4>
+          <ul class="space-y-2">
+            <li><button onclick="switchTab('dashboard')" class="hover:text-emerald-400">Student Dashboard</button></li>
+            <li><button onclick="switchTab('offers')" class="hover:text-emerald-400">Campus Food Court</button></li>
+            <li><button onclick="switchTab('vendor')" class="hover:text-emerald-400">Vendor Partner Portal</button></li>
+            <li><button onclick="switchTab('admin')" class="hover:text-emerald-400">Admin Control Panel</button></li>
+            <li><button onclick="switchTab('tests')" class="hover:text-emerald-400">Automated Test Suite</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-8 border-t border-slate-800 flex justify-between text-[11px] text-slate-500">
+        <p>© 2026 BottleBack LPU. Software-only student prototype platform.</p>
+        <p>Phagwara, Punjab, India</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

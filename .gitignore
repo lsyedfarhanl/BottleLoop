@@ -1,0 +1,12 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Temporary or system files
+.DS_Store
+Thumbs.db
+*.log
+
+# Antigravity agent files
+.gemini/
